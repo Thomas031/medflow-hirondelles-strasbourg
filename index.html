@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilans secouristes · Hirondelles Strasbourg · MedFlow</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#18212f; --muted:#5d6b7e; --line:#dde3ec;
+    --brand:#0b5fff; --brand-ink:#fff; --danger:#c62828; --ok:#1b7f4b;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141b;--card:#18202b;--ink:#e8edf4;--muted:#93a1b5;--line:#2a3544;--brand:#4d8dff;--brand-ink:#0b0f16;--danger:#ff6b6b;--ok:#4cc38a}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  header h1{font-size:1.05rem;margin:0;flex:1}
+  header h1 small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:1rem}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+  textarea{min-height:76px;resize:vertical}
+  button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+  button.danger{color:var(--danger)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button[aria-selected=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .msg{padding:10px 12px;border-radius:8px;margin:8px 0;font-size:.9rem}
+  .msg.err{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
+  .msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+  .hidden{display:none!important}
+  .item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer}
+  .item:hover{border-color:var(--brand)}
+  .item b{display:block}.item span{color:var(--muted);font-size:.85rem}
+  .detail dt{color:var(--muted);font-size:.8rem;margin-top:10px}.detail dd{margin:0;white-space:pre-wrap}
+  #login{max-width:380px;margin:8vh auto}
+  .note{font-size:.78rem;color:var(--muted)}
+  @media print{header,.tabs,.noprint{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre">Hirondelles Strasbourg<small>Bilans secouristes · propulsé par MedFlow</small></h1>
+  <span id="who" class="note hidden"></span>
+  <button id="logout" class="hidden">Déconnexion</button>
+</header>
+
+<main>
+  <!-- Connexion -->
+  <section id="login" class="card">
+    <h2>Connexion</h2>
+    <form id="loginForm">
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+      <div style="height:10px"></div>
+      <label for="pwd">Mot de passe</label><input id="pwd" type="password" autocomplete="current-password" required>
+      <div id="loginMsg"></div>
+      <div style="height:10px"></div>
+      <button class="primary" style="width:100%">Se connecter</button>
+    </form>
+    <p class="note">Accès réservé aux membres de l'association. Les comptes sont créés par l'administrateur.</p>
+  </section>
+
+  <!-- Application -->
+  <section id="app" class="hidden">
+    <div class="tabs noprint">
+      <button id="tabNew" aria-selected="true">Nouveau bilan</button>
+      <button id="tabList" aria-selected="false">Bilans enregistrés</button>
+    </div>
+
+    <form id="bilanForm">
+      <div class="card"><h2>Intervention</h2>
+        <div class="grid">
+          <div><label>Date et heure</label><input name="dateHeure" type="datetime-local" required></div>
+          <div><label>N° d'intervention / poste</label><input name="numero"></div>
+          <div><label>Lieu / événement</label><input name="lieu" required></div>
+        </div>
+      </div>
+
+      <div class="card"><h2>Victime</h2>
+        <div class="grid">
+          <div><label>Nom</label><input name="nom"></div>
+          <div><label>Prénom</label><input name="prenom"></div>
+          <div><label>Date de naissance</label><input name="naissance" type="date"></div>
+          <div><label>Sexe</label><select name="sexe"><option value="">—</option><option>Femme</option><option>Homme</option><option>Autre</option></select></div>
+          <div><label>Âge approximatif</label><input name="age" type="number" min="0" max="120"></div>
+        </div>
+      </div>
+
+      <div class="card"><h2>Circonstances & plainte</h2>
+        <label>Circonstances / mécanisme</label><textarea name="circonstances"></textarea>
+        <div style="height:10px"></div>
+        <label>Plainte principale / lésions constatées</label><textarea name="plaintes"></textarea>
+      </div>
+
+      <div class="card"><h2>Bilan d'urgence vitale</h2>
+        <div class="grid">
+          <div><label>Conscience</label><select name="conscience"><option value="">—</option><option>Consciente, orientée</option><option>Consciente, confuse</option><option>Réagit à la voix</option><option>Réagit à la douleur</option><option>Inconsciente</option></select></div>
+          <div><label>Respiration</label><select name="respiration"><option value="">—</option><option>Normale</option><option>Difficile</option><option>Anormale / gasps</option><option>Absente</option></select></div>
+          <div><label>Circulation / hémorragie</label><select name="circulation"><option value="">—</option><option>Normale</option><option>Pouls absent</option><option>Hémorragie contrôlée</option><option>Hémorragie non contrôlée</option></select></div>
+        </div>
+      </div>
+
+      <div class="card"><h2>Constantes</h2>
+        <div class="grid">
+          <div><label>FC (/min)</label><input name="fc" type="number" min="0"></div>
+          <div><label>FR (/min)</label><input name="fr" type="number" min="0"></div>
+          <div><label>SpO₂ (%)</label><input name="spo2" type="number" min="0" max="100"></div>
+          <div><label>TA (mmHg)</label><input name="ta" placeholder="120/80"></div>
+          <div><label>Température (°C)</label><input name="temp" type="number" step="0.1"></div>
+          <div><label>Glycémie (g/L)</label><input name="glycemie" type="number" step="0.01"></div>
+          <div><label>Douleur (0-10)</label><input name="eva" type="number" min="0" max="10"></div>
+        </div>
+      </div>
+
+      <div class="card"><h2>Antécédents</h2>
+        <div class="grid">
+          <div><label>Allergies</label><textarea name="allergies"></textarea></div>
+          <div><label>Traitements en cours</label><textarea name="traitements"></textarea></div>
+          <div><label>Antécédents / dernier repas</label><textarea name="antecedents"></textarea></div>
+        </div>
+      </div>
+
+      <div class="card"><h2>Gestes réalisés & décision</h2>
+        <label>Gestes de secours réalisés (heure)</label><textarea name="gestes"></textarea>
+        <div style="height:10px"></div>
+        <div class="grid">
+          <div><label>Décision</label><select name="decision"><option value="">—</option><option>Laissé sur place</option><option>Refus de soins</option><option>Transport par sapeurs-pompiers</option><option>Transport SAMU / SMUR</option><option>Transport ambulance privée</option><option>Autre</option></select></div>
+          <div><label>Destination</label><input name="destination"></div>
+        </div>
+        <div style="height:10px"></div>
+        <label>Secouristes intervenants</label><input name="secouristes">
+      </div>
+
+      <div id="saveMsg"></div>
+      <div class="row noprint"><button class="primary">Enregistrer le bilan</button><button type="reset" id="reset">Vider</button></div>
+      <p class="note">Données de santé : ne saisir que le nécessaire à la prise en charge.</p>
+    </form>
+
+    <div id="listView" class="hidden">
+      <div class="card noprint"><label>Rechercher (nom, lieu, n°)</label><input id="search"></div>
+      <div id="list"></div>
+      <div id="detail" class="card hidden"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { ASSO, firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, getDoc, query, where, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+document.title = `Bilans · ${ASSO.nom} · MedFlow`;
+$("titre").firstChild.textContent = ASSO.nom;
+
+let cache = [];
+const msg = (el, text, type="err") => el.innerHTML = text ? `<div class="msg ${type}">${esc(text)}</div>` : "";
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); msg($("loginMsg"), "");
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pwd").value); }
+  catch { msg($("loginMsg"), "Email ou mot de passe incorrect."); }
+});
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  const logged = !!user;
+  $("login").classList.toggle("hidden", logged);
+  $("app").classList.toggle("hidden", !logged);
+  $("logout").classList.toggle("hidden", !logged);
+  $("who").classList.toggle("hidden", !logged);
+  if (!user) return;
+  $("who").textContent = user.email;
+  // Vérifie que le compte est bien rattaché à cette association
+  const prof = await getDoc(doc(db, "users", user.uid)).catch(() => null);
+  if (!prof?.exists() || prof.data().asso !== ASSO.id) {
+    await signOut(auth);
+    msg($("loginMsg"), "Ce compte n'a pas accès à cet espace.");
+    return;
+  }
+  const f = $("bilanForm").dateHeure;
+  if (!f.value) f.value = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+});
+
+function tab(which) {
+  $("bilanForm").classList.toggle("hidden", which !== "new");
+  $("listView").classList.toggle("hidden", which !== "list");
+  $("tabNew").setAttribute("aria-selected", which === "new");
+  $("tabList").setAttribute("aria-selected", which === "list");
+  if (which === "list") loadList();
+}
+$("tabNew").onclick = () => tab("new");
+$("tabList").onclick = () => tab("list");
+
+$("bilanForm").addEventListener("submit", async e => {
+  e.preventDefault(); msg($("saveMsg"), "");
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    await addDoc(collection(db, "bilans"), {
+      ...data,
+      asso: ASSO.id,
+      auteurUid: auth.currentUser.uid,
+      auteurEmail: auth.currentUser.email,
+      creeLe: serverTimestamp(),
+    });
+    e.target.reset();
+    msg($("saveMsg"), "Bilan enregistré.", "ok");
+    window.scrollTo({top:0, behavior:"smooth"});
+  } catch (err) {
+    console.error(err);
+    msg($("saveMsg"), "Échec de l'enregistrement (connexion ou droits).");
+  }
+});
+
+async function loadList() {
+  $("detail").classList.add("hidden");
+  $("list").innerHTML = '<p class="note">Chargement…</p>';
+  try {
+    const q = query(collection(db, "bilans"), where("asso", "==", ASSO.id), orderBy("creeLe", "desc"), limit(200));
+    cache = (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+    renderList();
+  } catch (err) {
+    console.error(err);
+    $("list").innerHTML = '<div class="msg err">Impossible de charger les bilans. (Index Firestore manquant ? voir la console)</div>';
+  }
+}
+function renderList() {
+  const s = $("search").value.toLowerCase();
+  const items = cache.filter(b => !s || [b.nom,b.prenom,b.lieu,b.numero].join(" ").toLowerCase().includes(s));
+  $("list").innerHTML = items.length ? items.map(b => `
+    <div class="item" data-id="${esc(b.id)}">
+      <b>${esc((b.nom||"").toUpperCase())} ${esc(b.prenom)} ${(!b.nom && !b.prenom) ? "(victime non identifiée)" : ""}</b>
+      <span>${esc((b.dateHeure||"").replace("T"," "))} · ${esc(b.lieu)} · ${esc(b.decision||"—")}</span>
+    </div>`).join("") : '<p class="note">Aucun bilan.</p>';
+}
+$("search").addEventListener("input", renderList);
+$("list").addEventListener("click", e => {
+  const el = e.target.closest(".item"); if (!el) return;
+  const b = cache.find(x => x.id === el.dataset.id);
+  const L = [["Date/heure",b.dateHeure],["N°",b.numero],["Lieu",b.lieu],["Nom",b.nom],["Prénom",b.prenom],["Naissance",b.naissance],["Sexe",b.sexe],["Âge",b.age],
+    ["Circonstances",b.circonstances],["Plaintes / lésions",b.plaintes],["Conscience",b.conscience],["Respiration",b.respiration],["Circulation",b.circulation],
+    ["FC",b.fc],["FR",b.fr],["SpO₂",b.spo2],["TA",b.ta],["Température",b.temp],["Glycémie",b.glycemie],["Douleur",b.eva],
+    ["Allergies",b.allergies],["Traitements",b.traitements],["Antécédents",b.antecedents],["Gestes",b.gestes],["Décision",b.decision],["Destination",b.destination],
+    ["Secouristes",b.secouristes],["Saisi par",b.auteurEmail]];
+  $("detail").innerHTML = `<div class="row noprint"><button id="back">← Retour</button><button id="print">Imprimer / PDF</button></div>
+    <dl class="detail">${L.filter(([,v]) => v).map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  $("detail").classList.remove("hidden"); $("list").classList.add("hidden");
+  $("back").onclick = () => { $("detail").classList.add("hidden"); $("list").classList.remove("hidden"); };
+  $("print").onclick = () => window.print();
+});
+</script>
+</body>
+</html>
