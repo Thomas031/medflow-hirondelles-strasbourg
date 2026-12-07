@@ -16,6 +16,13 @@
    Sans ce document, la personne ne peut rien lire ni écrire.
 6. Désactiver l'inscription libre : il n'y a pas de page d'inscription, et seuls les comptes ayant un document `users/{uid}` ont accès.
 
+## Utilisation (secouristes)
+- Le bilan se remplit comme une fiche papier : puces à toucher, compteurs + / −, bouton « Maintenant » pour les heures, schéma du corps à toucher pour les lésions, score de Glasgow calculé automatiquement.
+- Un brouillon est enregistré en continu sur l'appareil : on peut fermer la page et reprendre.
+- Hors ligne, le bilan est gardé sur l'appareil et envoyé tout seul au retour du réseau (la page doit avoir été ouverte au moins une fois en ligne).
+- Les valeurs hors repères adultes (pouls, FR, SpO₂, tension, température, glycémie) passent en orange. C'est un repère visuel, pas un diagnostic.
+- La fiche d'un bilan enregistré se consulte et s'imprime en PDF depuis « Bilans enregistrés ».
+
 ## Nouvelle association
 Dupliquer le dossier, modifier `ASSO` (id + nom) et la config Firebase, redéployer.
 
